@@ -19,17 +19,17 @@ main{position:relative;z-index:1;min-height:100svh;display:flex;flex-direction:c
 .face{position:absolute;inset:0;backface-visibility:hidden;overflow:hidden;border-radius:3px 12px 12px 3px}
 .face.back{transform:rotateY(180deg)}
 .coverface{position:absolute;inset:0;background:#20142b;border:1px solid #d5b875;box-shadow:inset 0 0 0 7px #c9a96820,inset 7px 0 12px #0008;overflow:hidden}
-.coverface img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}
+.coverface img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 44%;display:block;image-rendering:auto}
 .cover-tagline{position:absolute;z-index:2;left:12%;right:12%;top:29%;text-align:center;color:#f2dfb6;font-family:Georgia,serif;font-size:clamp(10px,2.4vw,16px);font-style:italic;letter-spacing:.08em;text-shadow:0 2px 9px #0b0810;pointer-events:none}
-.paper{height:100%;width:100%;position:relative;background:linear-gradient(145deg,#fbf9f4 0%,#f2eee7 55%,#e9e3da 100%);color:var(--ink);padding:9% 8% 8%;display:flex;flex-direction:column;align-items:center;text-align:center;box-shadow:inset 8px 0 16px #80674418,inset -2px 0 8px #80674418}
+.paper{height:100%;width:100%;position:relative;background:linear-gradient(145deg,#fbf9f4 0%,#f2eee7 55%,#e9e3da 100%);color:var(--ink);padding:6.5% 7% 6%;display:flex;flex-direction:column;align-items:center;text-align:center;box-shadow:inset 8px 0 16px #80674418,inset -2px 0 8px #80674418;overflow:hidden}
 .paper:before{content:"";position:absolute;inset:3.2%;border:1px solid #c9c0b3;pointer-events:none}
 .paper:after{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:linear-gradient(90deg,#81776620,transparent)}
 .orn{display:none}
-.chapter{font-size:10px;letter-spacing:3.5px;text-transform:uppercase;color:#958575;margin:0 0 4%}
-.paper h2{font-size:clamp(29px,7.3vw,43px);line-height:1.04;font-weight:500;color:#514653;margin:0 0 5%}
-.paper p{font-size:clamp(18px,4.5vw,23px);line-height:1.43;margin:0 0 4%;max-width:94%}
-.paper .quote{font-style:italic;color:#8d6b7c;font-size:clamp(19px,4.8vw,25px);margin-top:auto;padding-top:5%}
-.art{display:block;width:100%;height:46%;max-height:46%;object-fit:contain;object-position:center;background:transparent;border:0;outline:0;border-radius:2px;box-shadow:0 16px 34px #302a251c;margin:2% 0 5%}
+.chapter{font-size:10px;letter-spacing:3.5px;text-transform:uppercase;color:#958575;margin:0 0 2.5%;flex:0 0 auto}
+.paper h2{font-size:clamp(27px,6.6vw,40px);line-height:1.02;font-weight:500;color:#514653;margin:0 0 3%;flex:0 0 auto}
+.paper p{font-size:clamp(16px,4vw,21px);line-height:1.32;margin:0 auto 2.5%;max-width:96%;flex:0 0 auto}
+.paper .quote{font-style:italic;color:#8d6b7c;font-size:clamp(16px,3.8vw,20px);line-height:1.25;margin:1% auto 0;padding-top:1%;flex:0 0 auto;max-width:95%}
+.art{display:block;width:100%;height:34%;max-height:34%;min-height:0;flex:0 1 34%;object-fit:contain;object-position:center;background:transparent;border:0;outline:0;border-radius:3px;box-shadow:0 12px 26px #302a251c;margin:1.5% 0 3%}
 .page-number{display:none}
 .backpaper{background:linear-gradient(90deg,#e7dcc6,#fbf5e8 12%,#f6eddc)}
 .nav{display:none!important}
@@ -39,7 +39,7 @@ main{position:relative;z-index:1;min-height:100svh;display:flex;flex-direction:c
 .intro{text-align:center;max-width:500px;margin-bottom:20px}.intro h1{font-size:clamp(30px,7.5vw,46px);font-weight:500;line-height:1.05;margin:0 0 10px;color:#f1ece3}.intro p{font-size:18px;color:#c9c1b6;margin:0}
 
 .hidden{display:none!important}.video{width:100%;max-height:36%;margin:4% 0;border:5px solid #dfc99e;background:#100d20}.script{font-family:'Great Vibes',cursive;font-size:34px!important;color:#956d83;margin-top:4%!important}
-@media(max-height:760px){main{padding:4px}.stage{width:min(92vw,calc(88svh * .66))}.book{height:84svh}.paper{padding:6% 6% 5%}.art{max-height:48%}}
+@media(max-height:760px){main{padding:4px}.stage{width:min(92vw,calc(88svh * .66))}.book{height:84svh}.paper{padding:5% 6% 4%}.art{height:30%;max-height:30%;flex-basis:30%}.paper p{font-size:clamp(15px,3.8vw,19px)}.paper .quote{font-size:clamp(15px,3.5vw,18px)}}
 @media(prefers-reduced-motion:reduce){.star,.start{animation:none}.leaf{transition-duration:.4s}}
 </style></head><body><div id="sky"></div><div class="moon"></div><main>
 <div class="stage"><div class="book" id="book"></div></div>
@@ -51,12 +51,12 @@ const IMAGES={'cover': "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDA
 const VIDEO="https://d8j0ntlcm91z4.cloudfront.net/user_3JgVjYhDhoMTeA0DNYwmVgS5r2c/hf_20261201_102400_da254604-5b18-48fd-b1c8-8de3193a2417.mp4";
 for(let i=0;i<115;i++){let s=document.createElement('i');s.className='star';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.setProperty('--t',(2.4+Math.random()*5)+'s');document.getElementById('sky').appendChild(s)}
 const content=[
-{type:'text',chapter:'A dedication',title:'For the girl who makes the world softer',body:'Some stories begin with a kingdom, a castle, or a thousand years of magic. This one begins with you. With the little things you love, the way you see beauty in the world, and the way your smile can turn an ordinary moment into a memory.',quote:'This little universe was made with you in mind.'},
-{type:'image',chapter:'Chapter I',title:'The girl who loved the little joys',img:'garden',body:'Once upon a time, there was a young woman with a heart as kind as the night sky. She found happiness in the simplest things: stars, flowers, and a good scoop of ice cream. She knew that the loveliest moments were often the quiet ones.',quote:'The world felt more magical wherever she happened to be.'},
-{type:'text',chapter:'Chapter II',title:'A sky full of wishes',body:'Every evening, the stars appeared one by one, as if the sky were carefully decorating itself just for her. She would look up and wonder about all the beautiful things still waiting beyond the horizon. And somewhere, a little wish was made for every star.',quote:'If every star were a wish, the sky would never be enough.'},
+{type:'image',img:'portrait',chapter:'A dedication',title:'For the girl who makes the world softer',body:'Some stories begin with a kingdom, a castle, or a thousand years of magic. This one begins with you. With the little things you love, the way you see beauty in the world, and the way your smile can turn an ordinary moment into a memory.',quote:'This little universe was made with you in mind.'},
+{type:'image',chapter:'Chapter I',title:'The girl who loved the little joys',img:'portrait',body:'Once upon a time, there was a young woman with a heart as kind as the night sky. She found happiness in the simplest things: stars, flowers, and a good scoop of ice cream. She knew that the loveliest moments were often the quiet ones.',quote:'The world felt more magical wherever she happened to be.'},
+{type:'image',img:'portrait',chapter:'Chapter II',title:'A sky full of wishes',body:'Every evening, the stars appeared one by one, as if the sky were carefully decorating itself just for her. She would look up and wonder about all the beautiful things still waiting beyond the horizon. And somewhere, a little wish was made for every star.',quote:'If every star were a wish, the sky would never be enough.'},
 {type:'image',chapter:'Chapter III',title:'A garden beneath the moon',img:'portrait',body:'Beyond a path of purple flowers stood a garden beside a silver sea. Lanterns glowed softly, petals moved with the breeze, and the moon painted a trail of light across the water. It was a place made of all the things she loved.',quote:'Even the moon seemed to pause to admire the view.'},
-{type:'text',chapter:'Chapter IV',title:'The sweetest little things',body:'There were flowers to stop and admire, skies to get lost in, and ice cream to make an ordinary afternoon feel like a celebration. She reminded the world that happiness did not have to be grand. Sometimes it arrived in a tiny bowl, with a spoon and a smile.',quote:'The smallest joys often leave the biggest memories.'},
-{type:'text',chapter:'Chapter V',title:'A face worth a thousand stars',body:'And there she was: not a character from a distant kingdom, but the real girl whose smile inspired this little universe. The stars, the flowers, the moonlit sea — they were only the setting. The person who made it beautiful was always her.',quote:'No fairy tale could invent a lovelier reason to look at the stars.'},
+{type:'image',img:'garden',chapter:'Chapter IV',title:'The sweetest little things',body:'There were flowers to stop and admire, skies to get lost in, and ice cream to make an ordinary afternoon feel like a celebration. She reminded the world that happiness did not have to be grand. Sometimes it arrived in a tiny bowl, with a spoon and a smile.',quote:'The smallest joys often leave the biggest memories.'},
+{type:'image',img:'portrait',chapter:'Chapter V',title:'A face worth a thousand stars',body:'And there she was: not a character from a distant kingdom, but the real girl whose smile inspired this little universe. The stars, the flowers, the moonlit sea — they were only the setting. The person who made it beautiful was always her.',quote:'No fairy tale could invent a lovelier reason to look at the stars.'},
 {type:'video',chapter:'The last chapter',title:'A little moment, kept forever',body:'And this is not the end of the story. It is a small place to keep a memory, and a reminder that the best chapters are the ones still waiting to be written together.',quote:'I love you — beyond every star, in every story, in every lifetime.'}
 ];
 const book=document.getElementById('book');let leaves=[];
