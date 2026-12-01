@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#100d20">
+<title>The Girl Who Loved the Stars</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#100d20;color:#f8eedc;font-family:'Cormorant Garamond',serif;min-height:100vh;overflow-x:hidden}
+#sky{position:fixed;inset:0;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 50% 20%,#39305d 0%,#19152e 42%,#0c0a18 100%)}
+.star{position:absolute;background:#fff6d8;border-radius:50%;animation:twinkle var(--speed) infinite alternate;opacity:.7}
+@keyframes twinkle{to{opacity:.12;transform:scale(.5)}}
+.moon{position:fixed;width:125px;height:125px;border-radius:50%;background:#fff0c8;box-shadow:0 0 35px #ffe6aa,0 0 100px #f4d99a66;top:7%;right:9%;opacity:.9}
+.moon:after{content:"";position:absolute;background:#27203f;width:115px;height:115px;border-radius:50%;left:28px;top:-13px}
+main{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:35px 16px}
+.scene{width:min(100%,520px);text-align:center}
+.eyebrow{letter-spacing:5px;text-transform:uppercase;font-size:12px;color:#dfc58e}
+.cover{position:relative;min-height:590px;border:1px solid #d5b875;border-radius:5px 16px 16px 5px;background:linear-gradient(135deg,#302347,#171326 55%,#44304c);box-shadow:15px 20px 55px #0009,inset 8px 0 12px #0007,inset 0 0 0 7px #d5b87520;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:34px 25px;overflow:hidden;transform-style:preserve-3d;transition:transform 1.2s,opacity 1s}
+.cover:before{content:"";position:absolute;inset:12px;border:1px solid #c9ad72;border-radius:3px 12px 12px 3px;pointer-events:none}
+.cover:after{content:"";position:absolute;width:250px;height:250px;border-radius:50%;background:#e7c77b18;filter:blur(35px);top:20%;left:20%}
+.cover-art{font-size:65px;margin:20px 0;filter:drop-shadow(0 0 18px #f7d99c)}
+.cover h1{font-size:clamp(39px,10vw,59px);line-height:.98;font-weight:500;margin:10px 0 16px;color:#f9e9c5;text-shadow:0 3px 15px #0008}
+.cover .subtitle{font-size:19px;font-style:italic;color:#d9c7a2}
+.cover .author{margin-top:55px;letter-spacing:4px;text-transform:uppercase;font-size:11px;color:#d9bd82}
+button{font-family:inherit;cursor:pointer}
+.open-btn,.nav-btn{border:1px solid #d9bd82;background:linear-gradient(135deg,#e8d19b,#b38a50);color:#21172b;padding:14px 28px;border-radius:40px;font-size:18px;font-weight:600;box-shadow:0 5px 25px #d9bd8240;transition:.25s}
+.open-btn{margin-top:25px;animation:pulse 2.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 30px #f5dba8aa,0 5px 25px #d9bd8240}}
+.open-btn:active,.nav-btn:active{transform:scale(.96)}
+.book{display:none;perspective:1600px}
+.page{position:relative;min-height:590px;padding:48px 30px 35px;border-radius:5px 14px 14px 5px;background:linear-gradient(110deg,#f3e8d0,#fff8e9 14%,#f7ecd7 100%);color:#403047;box-shadow:12px 18px 45px #0008,inset 5px 0 10px #8e765322;transform-origin:left center;overflow:hidden}
+.page:before{content:"";position:absolute;inset:13px;border:1px solid #bba77e;pointer-events:none;border-radius:3px}
+.page:after{content:"";position:absolute;top:0;left:0;bottom:0;width:12px;background:linear-gradient(90deg,#9b815b33,transparent)}
+.page.flipping{animation:turn .65s ease-in-out}
+@keyframes turn{0%{transform:rotateY(0);opacity:1}48%{transform:rotateY(-85deg);opacity:.25}100%{transform:rotateY(0);opacity:1}}
+.page-no{font-size:12px;letter-spacing:3px;color:#a18455;text-transform:uppercase;margin-bottom:22px}
+.page h2{font-size:clamp(31px,8vw,43px);line-height:1.04;font-weight:500;margin:0 0 22px;color:#674c69}
+.page p{font-size:21px;line-height:1.48;margin:14px 0}
+.ornament{font-size:34px;color:#b38a50;margin:12px}
+.illustration{font-size:54px;margin:20px 0;filter:drop-shadow(0 4px 8px #b18c6344)}
+.quote{font-style:italic;color:#8b6a79;font-size:24px!important}
+.signature{font-family:'Great Vibes',cursive;font-size:35px!important;color:#956d83;margin-top:25px!important}
+.video-wrap{margin:18px auto 10px;width:100%;border:5px solid #d4bd91;border-radius:8px;overflow:hidden;background:#171326}
+video{display:block;width:100%;max-height:300px;background:#171326}
+.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
+.nav-btn{padding:10px 20px;font-size:17px}
+.nav-btn:disabled{opacity:.3;cursor:default}
+.counter{color:#e5d2a7;font-size:14px;letter-spacing:2px}
+.hidden{display:none!important}
+.footer-note{font-size:13px;color:#c7b6d2;margin-top:18px;letter-spacing:1px}
+@media(max-height:760px){.cover,.page{min-height:520px}.cover{padding:25px}.page{padding:38px 25px 28px}.page p{font-size:19px}}
+@media(max-width:390px){.cover,.page{min-height:540px}.page{padding:39px 24px}.page p{font-size:19px}}
+</style>
+</head>
+<body>
+<div id="sky"></div><div class="moon"></div>
+<main>
+<div class="scene">
+  <div class="eyebrow">A little story, written with love</div>
+
+  <section class="cover" id="cover">
+    <div class="eyebrow">A fairy tale for someone special</div>
+    <div class="cover-art">✧ ☾ ✧</div>
+    <h1>The Girl<br>Who Loved<br>the Stars</h1>
+    <div class="subtitle">A little world made just for you</div>
+    <div class="cover-art">❀ ✧ ❀</div>
+    <div class="author">Made with all my heart</div>
+  </section>
+
+  <button class="open-btn" id="open">Open the Book ✨</button>
+
+  <section class="book" id="book">
+    <article class="page" id="page"></article>
+    <div class="controls">
+      <button class="nav-btn" id="prev">← Back</button>
+      <span class="counter" id="counter"></span>
+      <button class="nav-btn" id="next">Next →</button>
+    </div>
+    <div class="footer-note">Turn each page slowly. This little story is yours.</div>
+  </section>
+</div>
+</main>
+<script>
+const sky=document.getElementById('sky');
+for(let i=0;i<95;i++){
+  const s=document.createElement('i');s.className='star';
+  s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';
+  const z=1+Math.random()*3;s.style.width=z+'px';s.style.height=z+'px';
+  s.style.setProperty('--speed',(1.2+Math.random()*3)+'s');
+  sky.appendChild(s);
+}
+const pages=[
+{title:'For you, my love',art:'❀ ✧ ❀',text:'Some stories begin with a kingdom, a castle, or a thousand years of magic. This one begins with a girl. A girl whose smile can make an ordinary day feel like something extraordinary.',quote:'And this little book? It belongs to you.'},
+{title:'Chapter I — The girl who looked up',art:'☾ ✦ ✧',text:'Once upon a time, beneath a sky full of stars, there lived a girl who loved to look up at the night. While the world hurried around her, she found magic in the quiet glow above. She made the moon feel less lonely, simply by looking at it.',quote:'Perhaps the stars shone a little brighter because she was there.'},
+{title:'Chapter II — A world of flowers',art:'❀ ❁ ✿',text:'She loved flowers, too. Their colours, their delicate petals, the way they could turn an ordinary corner into a little garden. And if you followed the path of the softest breeze, you might find a whole field blooming just for her.',quote:'Some people bring flowers. Some people are the reason flowers bloom.'},
+{title:'Chapter III — Sweet little things',art:'✧ ♡ ✧',text:'And then, of course, there was ice cream. A little sweetness on a warm day, a happy moment held in both hands. She knew that happiness did not always need a grand celebration. Sometimes, it was just a small treat and someone to share it with.',quote:'The simplest moments can become our favourite memories.'},
+{title:'Chapter IV — The secret garden',art:'☾ ❀ ✦',text:'One evening, she discovered a secret garden beside a silver sea. Purple flowers glowed beneath the moon, tiny lights danced between the trees, and a bridge of golden light crossed the water. It was beautiful, but still, the garden was missing something.',quote:'Then she arrived. And the whole garden seemed to wake up.'},
+{title:'Chapter V — The magic was you',art:'♡ ✧ ☾',text:'The garden did not need another star, another flower, or another wish. It needed the girl who loved them all. Because the most beautiful part of every fairy tale is not the kingdom or the magic. It is the person who makes the world feel like home.',quote:'If I could choose one place in every universe, I would still choose beside you.'},
+{title:'The last little chapter',art:'✦ ♡ ✦',text:'And so, my love, this is not really the end. It is just one little chapter in a story I hope we keep writing together. Through ordinary days, silly moments, beautiful memories, and every adventure still waiting for us.',quote:'I love you. More than all the stars could ever count.',video:true}
+];
+let index=0;
+const page=document.getElementById('page');
+const prev=document.getElementById('prev');
+const next=document.getElementById('next');
+const counter=document.getElementById('counter');
+function render(){
+ const p=pages[index];
+ page.innerHTML=`<div class="page-no">The Girl Who Loved the Stars · ${index+1}</div>
+ <div class="ornament">${p.art}</div>
+ <h2>${p.title}</h2><p>${p.text}</p>
+ <div class="ornament">${p.art}</div>
+ <p class="quote">${p.quote}</p>
+ ${p.video?`<div class="video-wrap"><video controls playsinline preload="metadata"><source src="https://d8j0ntlcm91z4.cloudfront.net/user_3JgVjYhDhoMTeA0DNYwmVgS5r2c/hf_20261201_102400_da254604-5b18-48fd-b1c8-8de3193a2417.mp4" type="video/mp4">Your browser does not support this video.</video></div><p class="signature">Forever yours ♡</p>`:''}`;
+ counter.textContent=`${index+1} / ${pages.length}`;
+ prev.disabled=index===0;
+ next.textContent=index===pages.length-1?'Read again ↻':'Next →';
+}
+function changePage(direction){
+ if(index===pages.length-1&&direction===1){index=0;render();return}
+ const target=index+direction;
+ if(target<0||target>=pages.length)return;
+ page.classList.remove('flipping');
+ void page.offsetWidth;
+ page.classList.add('flipping');
+ setTimeout(()=>{index=target;render()},300);
+}
+document.getElementById('open').addEventListener('click',()=>{
+ document.getElementById('cover').style.transform='rotateY(-90deg) scale(.8)';
+ document.getElementById('cover').style.opacity='0';
+ document.getElementById('open').classList.add('hidden');
+ setTimeout(()=>{
+ document.getElementById('cover').classList.add('hidden');
+ document.querySelector('.eyebrow').classList.add('hidden');
+ document.getElementById('book').style.display='block';
+ render();
+ },650);
+});
+prev.addEventListener('click',()=>changePage(-1));
+next.addEventListener('click',()=>changePage(1));
+let touchX=0;
+page.addEventListener('touchstart',e=>{touchX=e.changedTouches[0].screenX},{passive:true});
+page.addEventListener('touchend',e=>{
+ const dx=e.changedTouches[0].screenX-touchX;
+ if(Math.abs(dx)>65)changePage(dx<0?1:-1);
+},{passive:true});
+</script>
+</body>
+</html>
