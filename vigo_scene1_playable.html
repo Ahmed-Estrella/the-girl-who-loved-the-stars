@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#17232b">
+<title>That Afternoon in Vigo — Scene 1</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;font-family:system-ui,-apple-system,sans-serif;touch-action:none}
+#wrap{position:fixed;inset:0;display:grid;place-items:center;background:#101820}
+#game{position:relative;width:min(100vw,177.78vh);height:min(100vh,56.25vw);aspect-ratio:16/9;overflow:hidden;background:#293b40;box-shadow:0 0 0 2px #c7a77b}
+canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+#top{position:absolute;left:1.5%;top:2%;padding:7px 12px;border:2px solid #d5b67e;border-radius:12px;background:#1e2732eF;color:#ffe9c3;font-size:clamp(9px,1.2vw,15px);font-weight:700}
+#chapter{position:absolute;left:1.5%;top:14%;padding:8px 11px;background:#f2dec0ed;color:#34251d;border:2px solid #9a7049;border-radius:10px;font-size:clamp(9px,1vw,13px);font-weight:700}
+#status{position:absolute;right:1.5%;top:2%;padding:7px 12px;border:2px solid #d5b67e;border-radius:12px;background:#1e2732eF;color:#ffe9c3;font-size:clamp(9px,1.1vw,14px)}
+#dialog{position:absolute;left:18%;right:18%;bottom:3%;min-height:17%;background:#211c27ed;border:2px solid #d8b77c;border-radius:14px;color:#fff0d6;padding:10px 14px 10px 86px;display:none;font-size:clamp(10px,1.35vw,17px);line-height:1.35}
+#portrait{position:absolute;left:7px;bottom:5px;width:70px;height:76px;border:2px solid #edce98;border-radius:10px;background:#76523d}
+#speaker{color:#f3c985;font-weight:800;margin-bottom:3px}
+#dialog button{margin:7px 5px 0 0;padding:5px 10px;border:1px solid #e4c48d;border-radius:18px;background:#493438;color:#fff0d6;font-size:clamp(9px,1vw,13px)}
+#controls{position:absolute;left:2%;right:2%;bottom:3%;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+#stick{width:clamp(65px,12vw,112px);height:clamp(65px,12vw,112px);border:3px solid #e7c990;border-radius:50%;background:#46382fa8;position:relative;pointer-events:auto}
+#knob{position:absolute;width:38%;height:38%;left:31%;top:31%;border-radius:50%;background:#f3d9a7;border:3px solid #fff0d2;box-shadow:0 2px 4px #392a20}
+.ctrl{pointer-events:auto;border:2px solid #f2d69a;background:#c89552;color:#2d2119;font-weight:900;border-radius:50%;width:clamp(68px,12vw,112px);height:clamp(68px,12vw,112px);font-size:clamp(10px,1.2vw,15px);box-shadow:0 4px #63472c}
+#wait{position:absolute;right:2%;top:15%;border-radius:18px;width:auto;height:auto;padding:10px 14px;display:none}
+#hint{position:absolute;left:50%;bottom:1%;transform:translateX(-50%);white-space:nowrap;color:#fff1d7;text-shadow:0 2px 3px #111;font-size:clamp(8px,1vw,12px);pointer-events:none}
+#rotate{display:none;position:fixed;inset:0;z-index:5;background:#101820;color:#fff0d6;align-items:center;justify-content:center;text-align:center;padding:30px}
+#rotate b{font-size:24px;display:block;margin-bottom:8px}
+@media(orientation:portrait){#rotate{display:flex}}
+#start{position:absolute;inset:0;z-index:4;background:linear-gradient(#17232bd9,#17232bf2);display:grid;place-items:center;text-align:center;color:#ffebcb;padding:20px}
+#card{max-width:430px;background:#203d39;border:2px solid #d9b97d;border-radius:20px;padding:22px;box-shadow:0 7px #101820}
+#card h1{font:28px Georgia;margin:0 0 8px}#card p{font-size:14px;line-height:1.5}
+#card button{background:#e8c887;border:0;border-radius:18px;padding:12px 24px;font-weight:900}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="game">
+<canvas id="c" width="960" height="540"></canvas>
+<div id="top">♥ 9 DECEMBER 2025 · VIGO, SPAIN</div>
+<div id="chapter">CHAPTER 01 · THE BUS STOP<br><span style="font-weight:500">Talk about music · Wait for 15A</span></div>
+<div id="status">15A · VIALIA — C.C. TRAVESÍA</div>
+<div id="dialog"><canvas id="portrait" width="100" height="100"></canvas><div id="speaker">Sama</div><div id="words"></div><div id="choices"></div></div>
+<div id="controls"><div id="stick"><div id="knob"></div></div><button class="ctrl" id="interact">TALK</button></div>
+<button class="ctrl" id="wait">WAIT FOR 15A</button>
+<div id="hint">Move Sama with the joystick · Approach Ahmed to talk · Sit on the bench · Wait for the bus when ready</div>
+<div id="start"><div id="card"><h1>That Afternoon in Vigo</h1><p><b>Scene 1 · The bus stop</b><br>Play as Sama. Walk around the bus stop, sit beside Ahmed, and talk about music. When you're ready, wait for the 15A.</p><button id="begin">START SCENE</button></div></div>
+</div></div>
+<div id="rotate"><div><b>↻ Turn your phone sideways</b>This scene is designed for landscape play.</div></div>
+<script>
+const cv=document.getElementById('c'),x=cv.getContext('2d');x.imageSmoothingEnabled=false;
+const p={x:330,y:370,dir:1,walk:0,sit:false},a={x:495,y:365,sit:true};
+let joy={x:0,y:0},talked=false,stage='free',dialogue=false,cut=0,frame=0,last=0;
+const $=id=>document.getElementById(id);
+function rect(X,Y,W,H,col){x.fillStyle=col;x.fillRect(X,Y,W,H)}
+function text(t,X,Y,size,col='#fff0d4',font='bold'){x.fillStyle=col;x.font=font+' '+size+'px system-ui';x.fillText(t,X,Y)}
+function drawTree(X,Y){rect(X-8,Y,16,75,'#58402e');for(let i=0;i<5;i++){x.fillStyle=['#a94e37','#c36a3d','#d58a48'][i%3];x.beginPath();x.arc(X+(i%2)*18-9,Y-15-Math.floor(i/2)*15,27,0,7);x.fill()}}
+function drawPerson(o,isSama){let X=o.x,Y=o.y;x.save();if(o.sit){rect(X-25,Y-4,50,8,'#5d3828');rect(X-18,Y+4,7,30,'#5d3828');rect(X+12,Y+4,7,30,'#5d3828');}
+ // shadow
+ x.fillStyle='#17202777';x.beginPath();x.ellipse(X,Y+3,18,6,0,0,7);x.fill();
+ if(isSama){ // dark sweater, lavender scarf, jeans
+ rect(X-10,Y-49,20,27,'#29252c');rect(X-10,Y-26,9,23,'#4e6478');rect(X+1,Y-26,9,23,'#4e6478');rect(X-10,Y-52,20,6,'#a78aa8');rect(X-8,Y-66,16,17,'#e8b58f');rect(X-9,Y-70,18,8,'#34251f');rect(X-12,Y-67,5,20,'#34251f');rect(X+7,Y-67,5,20,'#34251f');rect(X-9,Y-3,8,5,'#e8dfd1');rect(X+2,Y-3,8,5,'#e8dfd1');}
+ else{rect(X-10,Y-49,20,27,'#eee8d9');rect(X-10,Y-22,9,21,'#eee8d9');rect(X+1,Y-22,9,21,'#eee8d9');rect(X-8,Y-66,16,17,'#e5ad87');rect(X-9,Y-70,18,8,'#65432e');rect(X-12,Y-66,5,16,'#65432e');rect(X+7,Y-66,5,16,'#65432e');rect(X-10,Y-1,9,4,'#eee');rect(X+2,Y-1,9,4,'#eee');}
+ x.restore()}
+function draw(){x.clearRect(0,0,960,540);
+ // evening sky and city
+ let g=x.createLinearGradient(0,0,0,540);g.addColorStop(0,'#e58b79');g.addColorStop(.55,'#45536a');g.addColorStop(1,'#25323a');x.fillStyle=g;x.fillRect(0,0,960,540);
+ // distant Vigo skyline / harbour
+ rect(0,210,960,100,'#35424c');for(let i=0;i<40;i++){let bx=i*25;rect(bx,175+(i%4)*13,18,130,'#45515b');rect(bx+4,185+(i%4)*13,3,4,'#f6c477');rect(bx+11,195+(i%3)*13,3,4,'#f6c477')}
+ rect(0,300,960,240,'#77716b'); // paving
+ for(let i=0;i<12;i++){x.strokeStyle='#a89a87';x.lineWidth=1;x.beginPath();x.moveTo(i*90-30,300);x.lineTo(i*90-100,540);x.stroke()}for(let j=0;j<5;j++){x.strokeStyle='#a89a87';x.beginPath();x.moveTo(0,330+j*42);x.lineTo(960,330+j*42);x.stroke()}
+ drawTree(90,230);drawTree(900,235);
+ // bus shelter
+ rect(185,95,555,12,'#29323a');rect(205,105,14,205,'#28333a');rect(705,105,14,205,'#28333a');rect(215,115,480,8,'#d7a45e');rect(215,125,480,165,'#a7b3b0aa');rect(215,125,480,165,'#d6b9a177');
+ rect(225,285,470,9,'#35424a');rect(238,294,10,75,'#35424a');rect(672,294,10,75,'#35424a');
+ // bench
+ rect(365,355,260,12,'#875338');rect(370,369,250,10,'#b17a4f');rect(380,379,10,48,'#553c2e');rect(602,379,10,48,'#553c2e');
+ // shelter route board
+ rect(265,145,260,55,'#202832');text('15A   VIALIA',280,170,18,'#ffb84f');text('3 MIN',440,190,13,'#ffca73');
+ // bus stop sign
+ rect(750,145,5,105,'#303a3e');rect(730,120,45,43,'#28506a');text('BUS',735,148,12);
+ // lamps
+ rect(835,160,5,130,'#32383a');rect(824,155,25,6,'#32383a');x.fillStyle='#ffd38a';x.beginPath();x.arc(837,163,10,0,7);x.fill();
+ // bags on ground
+ rect(325,390,22,25,'#4b332a');rect(330,385,12,8,'#6d4b35');
+ drawPerson(a,false);drawPerson(p,true);
+ // little proximity marker
+ if(Math.hypot(p.x-a.x,p.y-a.y)<105&&!dialogue){text('…',a.x-7,a.y-84,28,'#fff1c8')}
+ // sitting interaction
+ if(p.sit){rect(p.x-28,p.y-2,56,7,'#70442e')}
+ if(stage==='bus'){ // bus cutscene rolls in
+   let bx=Math.min(620, -300+cut*95);rect(bx,250,285,125,'#e7e5d7');rect(bx,238,285,24,'#2c554b');rect(bx+15,267,255,48,'#6e9a9d');for(let i=0;i<4;i++){rect(bx+20+i*60,270,48,38,'#9bc0c3')}rect(bx+180,315,80,40,'#d8d6c8');text('VITRASA',bx+180,345,13,'#315047');text('15A',bx+22,257,17,'#ffb94e');x.fillStyle='#303638';x.beginPath();x.arc(bx+60,380,18,0,7);x.arc(bx+230,380,18,0,7);x.fill()}
+}
+function portrait(){let q=$('portrait').getContext('2d');q.clearRect(0,0,100,100);q.fillStyle='#986d50';q.fillRect(0,0,100,100);q.fillStyle='#34251f';q.fillRect(24,16,52,30);q.fillRect(17,30,12,40);q.fillRect(70,30,12,40);q.fillStyle='#e6b28e';q.fillRect(28,30,44,42);q.fillStyle='#34251f';q.fillRect(25,20,50,13);q.fillRect(18,30,12,40);q.fillRect(70,30,12,40);q.fillStyle='#222';q.fillRect(38,48,5,5);q.fillRect(59,48,5,5);q.fillStyle='#a780a3';q.fillRect(24,72,52,28);q.fillStyle='#30252a';q.fillRect(20,14,14,60);q.fillRect(70,14,14,60)}
+function say(who,words,choices){dialogue=true;$('dialog').style.display='block';$('speaker').textContent=who;$('words').textContent=words;$('choices').innerHTML='';choices.forEach(([label,fn])=>{let b=document.createElement('button');b.textContent=label;b.onclick=fn;$('choices').appendChild(b)});portrait()}
+function close(){dialogue=false;$('dialog').style.display='none'}
+function interact(){if(dialogue){close();return}let d=Math.hypot(p.x-a.x,p.y-a.y);if(d<115){say('Sama','Hey, what kind of songs have you been listening to lately?',[
+ ['Tell him about the music you like',()=>say('Sama','You start telling him about the music you enjoy. He listens, then shares a few songs he likes too.',[['Keep chatting',close]])],
+ ['Ask what he listens to',()=>say('Sama','You ask him what he usually listens to. He starts telling you about his favourite kinds of music.',[['Keep chatting',close]])],
+ ['Talk about a song you heard',()=>say('Sama','You mention a song you heard recently. The conversation moves from one song to another.',[['Keep chatting',close]])]
+]);return}
+ if(Math.abs(p.x-495)<150&&p.y>340){p.sit=!p.sit;say('Sama',p.sit?'You sit down beside Ahmed. The two of you keep chatting while you wait.':'You stand up from the bench.',[['Okay',close]]);return}
+ say('Sama','The bus stop is quiet for now. You can walk over to Ahmed or sit on the bench.',[['Okay',close]])}
+$('interact').onclick=interact;
+$('wait').onclick=()=>{if(dialogue)close();stage='bus';cut=0;$('wait').style.display='none';say('Sama','You wait together. A green-and-white 15A Vitrasa bus appears down the street.',[['Watch the bus arrive',()=>{close();stage='bus';}]])};
+function frameLoop(t){let dt=Math.min(.04,(t-last)/1000||.016);last=t;frame++;
+ if(!dialogue&&stage==='free'){let dx=joy.x,dy=joy.y,m=Math.hypot(dx,dy);if(m>.1){p.x+=dx/m*130*dt;p.y+=dy/m*130*dt;p.walk++;p.sit=false}else p.walk=0;
+ p.x=Math.max(50,Math.min(910,p.x));p.y=Math.max(320,Math.min(480,p.y));
+ // shelter boundary + bench region
+ }
+ if(stage==='bus'){cut+=dt;if(cut>4){stage='arrived';say('Sama','The 15A has arrived. The doors open. You get ready to board.',[['End Scene 1',()=>say('Scene 1 complete','The bus journey will be Scene 2.',[['Finish',()=>{$('start').style.display='grid';$('card').innerHTML='<h1>Scene 1 complete</h1><p>The bus stop scene is finished. Scene 2 will begin on the 15A.</p><button onclick="location.reload()">Replay scene</button>'}])]])]}}
+ draw();requestAnimationFrame(frameLoop)}
+const stick=$('stick'),knob=$('knob');function joySet(e){let r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,m=Math.hypot(dx,dy),max=r.width*.28;if(m>max){dx=dx/m*max;dy=dy/m*max}joy.x=dx/max;joy.y=dy/max;knob.style.transform=`translate(${dx}px,${dy}px)`}
+stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);joySet(e)});stick.addEventListener('pointermove',e=>{if(e.buttons)joySet(e)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>stick.addEventListener(ev,()=>{joy={x:0,y:0};knob.style.transform='translate(0,0)'}));
+$('begin').onclick=()=>{$('start').style.display='none';$('wait').style.display='block';say('Sama','It’s nice to have a little time before the bus. We were talking about songs, weren’t we?', [['Talk about music',()=>{say('Sama','You share the kinds of songs you enjoy. He tells you about the music he likes too.',[['Keep talking',close]])}],['Let’s sit together',()=>{p.x=445;p.y=395;p.sit=true;say('Sama','You both sit together on the bench and continue chatting.',[['Continue',close]])}]])};
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')joy.x=-1;if(e.key==='ArrowRight'||e.key==='d')joy.x=1;if(e.key==='ArrowUp'||e.key==='w')joy.y=-1;if(e.key==='ArrowDown'||e.key==='s')joy.y=1;if(e.key===' '||e.key==='Enter')interact()});addEventListener('keyup',()=>joy={x:0,y:0});
+requestAnimationFrame(frameLoop);
+</script>
+</body></html>
