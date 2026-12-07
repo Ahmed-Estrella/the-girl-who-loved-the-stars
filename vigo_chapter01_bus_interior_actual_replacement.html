@@ -80,8 +80,12 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 /* Chapter 01 polish: persistent fullscreen control; gameplay controls only during play. */
 #fullscreen{position:absolute;z-index:80;top:8%;right:2%;border:1px solid #f3d4ad;border-radius:18px;padding:9px 14px;background:#302433e8;color:#fff;font:clamp(10px,1vw,14px) Georgia;touch-action:manipulation}
 #controls{z-index:8;transition:opacity .18s ease}
-#screen.cinematic #controls,#screen.cinematic #hint,#screen.cinematic #talkPrompt{display:none!important}
+#controls{z-index:70!important;display:flex;pointer-events:none}
+#controls .pad,#controls .actionButtons,#controls #act{pointer-events:auto}
+#screen:not(.cinematic) #controls{display:flex!important;visibility:visible!important;opacity:1!important}
+#screen.cinematic #controls,#screen.cinematic #hint,#screen.cinematic #talkPrompt{display:none!important;visibility:hidden!important}
 #screen.cinematic #fullscreen{display:block!important}
+#fullscreen{top:8%;right:2%;z-index:90!important}
 </style></head><body><div id="wrap"><div id="screen"><canvas id="c" width="1600" height="900"></canvas>
 <div id="top">9 December 2025 · Vigo, Spain</div><div id="objective">CHAPTER 01 · GRAN VÍA BUS STOP</div><button id="fullscreen" aria-label="Enter fullscreen">⛶ FULL SCREEN</button><div id="talkPrompt">♡ TALK TO AHMED</div>
 <div id="controls"><div class="pad" id="joystick"><div class="stick" id="stick"></div></div><div class="actionButtons"><button id="act">INTERACT</button></div></div>
@@ -371,7 +375,6 @@ render();move();
  overlays.forEach(id=>{const el=document.getElementById(id);if(el)mo.observe(el,{attributes:true,attributeFilter:['style','class']});});
  sync();
  const fs=document.getElementById('fullscreen');
- fs.addEventListener('click',async()=>{try{if(!document.fullscreenElement){await screen.requestFullscreen?.();}else{await document.exitFullscreen?.();}}catch(e){} });
  document.addEventListener('fullscreenchange',()=>{fs.textContent=document.fullscreenElement?'⤢ EXIT FULL SCREEN':'⛶ FULL SCREEN';});
 })();
 </script>
