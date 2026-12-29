@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#05040b">
+<title>Blooming Heart</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#05040b}
+body{touch-action:manipulation;font-family:Georgia,serif;color:#d9d8f4}
+canvas{display:block;width:100vw;height:100dvh}
+#hint{position:fixed;left:0;right:0;top:7.5%;text-align:center;letter-spacing:.22em;
+font:10px/1.5 system-ui,sans-serif;color:rgba(190,195,235,.68);padding:0 20px;pointer-events:none}
+#count{position:fixed;bottom:8%;left:0;right:0;text-align:center;font:italic 16px Georgia,serif;
+color:rgba(190,198,245,.75);pointer-events:none;text-shadow:0 0 15px #6978ff}
+</style>
+</head>
+<body>
+<canvas id="art"></canvas>
+<div id="hint">TAP 3 TIMES TO AWAKEN THE HEART</div>
+<div id="count">three little touches…</div>
+<script>
+(()=>{
+const canvas=document.getElementById('art'),ctx=canvas.getContext('2d',{alpha:false});
+const hint=document.getElementById('hint'),count=document.getElementById('count');
+let W=0,H=0,D=1,points=[],stars=[],bursts=[],taps=0,started=false,phaseStart=0,last=0;
+const TAU=Math.PI*2,rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const heart=(x,y)=>{const a=x*x+y*y-1;return a*a*a-x*x*y*y*y<=0};
+function resize(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*D;canvas.height=H*D;ctx.setTransform(D,0,0,D,0,0);makePoints();makeStars()}
+function makePoints(){
+ points=[];let tries=0;
+ while(points.length<1450&&tries<30000){tries++;let x=rand(-1.08,1.08),y=rand(-1.08,1.08);if(!heart(x,y))continue;
+ // make the top lobes broad and lower tip tapered; organic uneven depth
+ let z=rand(-1,1),rad=rand(.008,.025);
+ points.push({x,y,z,r:rad,seed:rand(0,TAU),h:rand(0,1),kind:Math.random()});
+ }
+}
+function makeStars(){stars=Array.from({length:Math.floor(W*H/5200)},()=>({x:rand(0,W),y:rand(0,H),r:rand(.3,1.4),p:rand(0,TAU)}))}
+function bloom(x,y,r,rot,color,alpha=1){
+ ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.globalAlpha=alpha;
+ for(let k=0;k<5;k++){let a=k*TAU/5;ctx.save();ctx.rotate(a);
+ let g=ctx.createRadialGradient(0,-r*.45,0,0,-r*.45,r*.72);
+ g.addColorStop(0,'#ffd9cf');g.addColorStop(.38,color);g.addColorStop(1,'rgba(70,12,35,.75)');
+ ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,-r*.42,r*.25,r*.56,0,0,TAU);ctx.fill();ctx.restore()}
+ ctx.fillStyle='#ffcb9c';ctx.shadowColor='#ff6c87';ctx.shadowBlur=r*.5;ctx.beginPath();ctx.arc(0,0,r*.13,0,TAU);ctx.fill();ctx.restore();
+}
+function blueBloom(x,y,s,time){
+ ctx.save();ctx.translate(x,y);
+ const pulse=1+.07*Math.sin(time*2.5);
+ ctx.scale(pulse,pulse);
+ // blue luminous crown / anemone petals
+ for(let k=0;k<34;k++){
+  let a=k*TAU/34+time*.12, len=s*randFixed(k,.75,1.12);
+  ctx.save();ctx.rotate(a);
+  let g=ctx.createLinearGradient(0,0,0,-len);g.addColorStop(0,'#00aaff');g.addColorStop(.55,'#397bff');g.addColorStop(1,'#a8eaff');
+  ctx.strokeStyle=g;ctx.lineWidth=Math.max(1.1,s*.018);ctx.shadowColor='#168dff';ctx.shadowBlur=12;
+  ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(s*.1,-len*.7,0,-len);ctx.stroke();
+  ctx.fillStyle='#d5faff';ctx.beginPath();ctx.arc(0,-len,1.5,0,TAU);ctx.fill();ctx.restore();
+ }
+ for(let k=0;k<46;k++){let a=k*2.399+time*.2;let rr=s*(.12+(k%7)*.035);ctx.fillStyle='rgba(87,180,255,.9)';ctx.beginPath();ctx.arc(Math.cos(a)*rr,Math.sin(a)*rr*.5,2.1,0,TAU);ctx.fill()}
+ let halo=ctx.createRadialGradient(0,0,2,0,0,s*.65);halo.addColorStop(0,'rgba(20,120,255,.8)');halo.addColorStop(1,'rgba(0,50,180,0)');
+ ctx.fillStyle=halo;ctx.beginPath();ctx.arc(0,0,s*.65,0,TAU);ctx.fill();ctx.restore();
+}
+function randFixed(k,a,b){return a+(b-a)*((Math.sin(k*78.233)*43758.5453)%1+1)%1}
+function heartPoint(p,cx,cy,scale,time,explode){
+ let sway=Math.sin(time*.7+p.seed)*.008;
+ let x=p.x+sway,y=p.y+Math.cos(time*.8+p.seed)*.006;
+ return {x:cx+x*scale+Math.sin(p.seed)*explode*95,
+ y:cy+y*scale+Math.cos(p.seed*1.7)*explode*95};
+}
+function drawVeins(cx,cy,s,time,fade){
+ ctx.save();ctx.globalAlpha=fade*.72;ctx.lineCap='round';
+ for(let i=0;i<13;i++){
+  let side=i%2?1:-1, x=cx+side*s*(.02+i*.018), y=cy-s*.05;
+  ctx.strokeStyle=i%3?'rgba(255,110,105,.65)':'rgba(255,180,150,.7)';ctx.lineWidth=1.1;
+  ctx.beginPath();ctx.moveTo(x,y);
+  ctx.bezierCurveTo(x+side*s*.12,y+s*.12,x-side*s*.04,y+s*.25,cx+side*s*(.12+i*.012),cy+s*(.42+i*.018));ctx.stroke();
+ }
+ ctx.restore();
+}
+function draw(now){
+ let time=(now-(started?phaseStart:now))/1000;
+ let elapsed=started?(now-phaseStart)/1000:0;
+ ctx.fillStyle='#05040b';ctx.fillRect(0,0,W,H);
+ for(let st of stars){ctx.globalAlpha=.18+.5*(.5+.5*Math.sin(now*.001+st.p));ctx.fillStyle='#9caeff';ctx.beginPath();ctx.arc(st.x,st.y,st.r,0,TAU);ctx.fill()}
+ ctx.globalAlpha=1;
+ const scale=Math.min(W*.31,H*.27),cx=W*.5,cy=H*.49;
+ // pre-start: quiet glowing blue seed and faint heart silhouette
+ let cycle=started?(elapsed%12.5):0;
+ let explode=started?Math.exp(-Math.pow((cycle-3.0)/.9,2))*.88:0;
+ let reveal=started?clamp((cycle-4.4)/2.0,0,1):0;
+ let fade=started? (cycle<2.5?1:cycle<4.2?1-(cycle-2.5)/1.7:cycle<6.4?0:1):0;
+ let drift=started?Math.sin(cycle*.5)*.012:0;
+ // ambient red mist
+ let mist=ctx.createRadialGradient(cx,cy,scale*.1,cx,cy,scale*1.8);
+ mist.addColorStop(0,`rgba(120,12,34,${.18*fade+.04})`);mist.addColorStop(1,'rgba(20,0,10,0)');
+ ctx.fillStyle=mist;ctx.fillRect(0,0,W,H);
+ if(started){
+  // drifting petals during the dispersal moment
+  if(cycle>2.3&&cycle<6.5){
+   for(let i=0;i<125;i++){let a=i*2.4+cycle*.6,rr=scale*(.2+(i%17)*.055)+(cycle-2.3)*scale*.2;
+    let x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr*.7;
+    bloom(x,y,randFixed(i,3,7),a,'#d82d48',.65*(1-explode*.5));
+   }
+  }
+ }
+ // floral anatomical heart body
+ if(fade>.015){
+  for(let i=0;i<points.length;i++){
+   let p=points[i],pos=heartPoint(p,cx,cy,scale,time,explode);
+   let depth=(p.z+1)/2,sz=p.r*scale*(.72+depth*.5);
+   let color=p.h<.22?'#8f1732':p.h<.52?'#d52b42':p.h<.78?'#a82a53':'#71316b';
+   // shaded tiny flower clusters create rounded 3D volume
+   ctx.globalAlpha=fade*(.55+depth*.42);
+   if(i%3===0)bloom(pos.x,pos.y,sz*1.65,p.seed+time*.025,color,1);
+   else {ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=sz*.7;ctx.beginPath();ctx.arc(pos.x,pos.y,sz*.8,0,TAU);ctx.fill()}
+  }
+  ctx.globalAlpha=1;drawVeins(cx,cy,scale,time,fade);
+ }
+ // luminous blue flower above the heart, with long thin filaments
+ let bx=cx,by=cy-scale*.83;
+ if(started&&cycle>2.5&&cycle<6.7){by-=scale*(.35+explode*.4);bx+=Math.sin(cycle)*scale*.08}
+ blueBloom(bx,by,scale*.34,now*.001);
+ // electric radial burst as heart opens
+ if(started&&cycle>2.65&&cycle<3.65){
+  let q=(cycle-2.65);ctx.save();ctx.translate(bx,by);ctx.globalAlpha=1-q;
+  for(let i=0;i<70;i++){let a=i*TAU/70;ctx.strokeStyle='rgba(54,142,255,.75)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(Math.cos(a)*scale*.2,Math.sin(a)*scale*.2);ctx.lineTo(Math.cos(a)*scale*(.3+q*2.2),Math.sin(a)*scale*(.3+q*2.2));ctx.stroke()}
+  ctx.restore();
+ }
+ // soft glow and subtle heartbeat
+ if(started&&cycle>6.2){let beat=1+.018*Math.sin(cycle*5);ctx.save();ctx.globalAlpha=.15;ctx.strokeStyle='#ff526d';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(cx,cy,scale*.55*beat,scale*.66*beat,0,0,TAU);ctx.stroke();ctx.restore()}
+ requestAnimationFrame(draw);
+}
+canvas.addEventListener('pointerdown',()=>{
+ if(!started){taps++;count.textContent=taps===1?'one touch…':taps===2?'two touches…':'the heart is waking…';if(taps>=3){started=true;phaseStart=performance.now();hint.textContent='THE HEART REMEMBERS HOW TO BLOOM';count.textContent='';}}
+ else {phaseStart=performance.now();count.textContent='again, for you';setTimeout(()=>count.textContent='',1200)}
+});
+addEventListener('resize',resize,{passive:true});resize();requestAnimationFrame(draw);
+})();
+</script>
+</body></html>
